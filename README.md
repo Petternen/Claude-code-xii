@@ -98,3 +98,6 @@ Svar kan skrives med kyrillisk eller latinske bokstaver (`privet`, `spasibo`).
 | `js/app.js` | Ruter og tastaturstyring |
 
 Fremdriften lagres i `localStorage`. Under Profil kan du eksportere og importere den.
+
+## Lesestatistikk
+Profilen viser aktiv tid i appen, lesetid (timer og minutter), unike ferdigmarkerte avisartikler og sider lest. En side er en lesetekst som er åpnet videre til spørsmålene, eller en grammatikkleksjon med riktig kontrollsvar. Gjenlesing øker tiden, men ikke antallet unike tekster. Tid registreres bare i synlig, fokusert fane og pauses etter 90 sekunder uten aktivitet. Lesetid omfatter avisartikler, lesetekster, glosebokas ordkort og grammatikk. Tid før oppdateringen kan ikke rekonstrueres; eksisterende fullførte tekster tas med i antallet. Statistikken følger den lokale fremdriften, eksport/import og nullstilling.

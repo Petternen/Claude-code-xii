@@ -33,6 +33,8 @@
     },
     stop() { this.token++; this.playing = false; RP.speech.stop(); const b = q('#rall'); if (b) b.innerHTML = `▶ Les opp alt`; qa('.sline').forEach(n => n.classList.remove('playing')); },
     startQuiz() {
+      RP.flushUsage && RP.flushUsage();
+      RP.markPageRead('reading', this.r.id);
       this.stop(); this.phase = 'quiz'; this.qi = 0; this.ok = 0;
       this.items = this.r.quiz.map(([qq, c, ...w]) => ({ q: qq, c, o: RP.shuffle([c, ...w]) }));
       this.showQ();

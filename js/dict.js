@@ -235,7 +235,7 @@
       inp.addEventListener('input', draw); draw();
     },
     grammar(id) {
-      const lessons = RP.GRAMMAR_LESSONS || [];
+      const lessons = (RP.GRAMMAR_LESSONS || {}).lessons || [];
       if (!id) {
         $('#main').innerHTML = '<section class="dict"><a class="dback" href="#/dict">← Glosebok</a><h1>📖 Grammatikkleksjoner</h1><p class="muted">Korte A1-leksjoner med eksempler fra avisa. Trykk på russiske ord for oppslag eller 🔊 for å lytte.</p>' + lessons.map((l, i) => '<a class="drow" href="#/dict/grammar/' + encodeURIComponent(l.id) + '"><b>' + (i + 1) + '. ' + E(l.title) + '</b><span>' + E(l.summary) + '</span><small>A1</small></a>').join('') + '</section>';
         return;
@@ -267,7 +267,7 @@
     act(a, el) {
       if (a === 'gsay') RP.speech.speak(el.dataset.text);
       if (a === 'goption') { this.grammarChoice = +el.dataset.i; $('.g-option').forEach((b, i) => b.classList.toggle('on', i === this.grammarChoice)); const f = $('#gfeedback'); if (f) f.textContent = ''; }
-      if (a === 'gcheck') { const l = this.grammarLesson, f = $('#gfeedback'); if (!l || !f || this.grammarChoice == null) { if (f) f.textContent = 'Velg et svar først.'; return; } const ok = l.exercise.options[this.grammarChoice] === l.exercise.answer; f.textContent = ok ? 'Riktig! ' + l.exercise.explanation : 'Prøv igjen. Se på regelen og eksemplene.'; f.className = ok ? 'good' : 'bad'; }
+      if (a === 'gcheck') { const l = this.grammarLesson, f = $('#gfeedback'); if (!l || !f || this.grammarChoice == null) { if (f) f.textContent = 'Velg et svar først.'; return; } const ok = l.exercise.options[this.grammarChoice] === l.exercise.answer; f.textContent = ok ? 'Riktig! ' + l.exercise.explanation : 'Prøv igjen. Se på regelen og eksemplene.'; f.className = ok ? 'good' : 'bad'; if (ok) RP.markPageRead('grammar', l.id); }
       if (a === 'say') RP.speech.speak(el.dataset.t);
       if (a === 'save') { D.toggleSave(this.e); el.textContent = D.isSaved(this.k) ? '★ Lagret' : '☆ Lagre'; }
     }

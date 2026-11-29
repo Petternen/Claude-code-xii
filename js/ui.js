@@ -654,6 +654,8 @@ RP.views.alphabet = {
 RP.views.profile = {
   render() {
     const s = RP.state, L = RP.levelInfo(), done = RP.LESSONS.filter(l => RP.isComplete(l.id)).length;
+    RP.flushUsage && RP.flushUsage();
+    const usage = RP.usageSummary();
     const sp = RP.speech;
     $('#main').innerHTML = `<section class="profile">
       <header class="page-head ornament"><div class="shield big">${L.lvl}</div><div><h1>${E(L.title)}</h1>
@@ -666,6 +668,14 @@ RP.views.profile = {
         <div><b>🧠 ${s.stats.reviews}</b><span>repetisjoner</span></div>
         <div><b>🎤 ${s.stats.goodSpeech}</b><span>gode uttalelser</span></div>
       </div>
+      <h2>Lesing og aktivitet</h2>
+      <div class="stats">
+        <div><b>⏱️ ${usage.app}</b><span>aktiv tid i appen</span></div>
+        <div><b>📖 ${usage.reading}</b><span>lesetid</span></div>
+        <div><b>📰 ${usage.articles}</b><span>artikler lest</span></div>
+        <div><b>📄 ${usage.pages}</b><span>sider lest</span></div>
+      </div>
+      <p class="muted small">Tid teller mens appen er synlig og har fokus, med pause etter 90 sekunder uten aktivitet. Lesetid gjelder artikler, lesetekster, ordkort i gloseboka og grammatikk. En side er én fullført lesetekst eller grammatikkleksjon. Hver tekst telles én gang; gjenlesing øker tiden. Artikler markeres med «Ferdig lest», lesetekster ved «Til spørsmålene» og grammatikk ved riktig kontrollsvar. Tid måles fra denne oppdateringen.</p>
       <h2>Merker</h2>
       <div class="badges">${RP.BADGES.map(b => `<div class="badge ${s.badges[b.id] ? 'got' : ''}" title="${E(b.d)}"><span>${b.icon}</span><b>${E(b.no)}</b><small>${E(b.d)}</small></div>`).join('')}</div>
       <h2>Tema</h2>
