@@ -206,10 +206,11 @@
 
   /* ---------- Visning: Glosebok ---------- */
   RP.views.dict = {
-    async render([key]) {
+    async render([key, grammarId]) {
       const main = $('#main');
       main.innerHTML = '<section class="card"><p class="muted">Laster gloseboka …</p></section>';
       try { await D.load(); } catch (err) { main.innerHTML = '<section class="card"><h1>📕 Glosebok</h1><p>Gloseboka kunne ikke lastes. Den krever nett første gang, deretter virker den offline.</p></section>'; return; }
+      if (key === 'grammar') return this.grammar(grammarId ? decodeURIComponent(grammarId) : null);
       if (key) return this.entry(decodeURIComponent(key));
       const d = D.saved();
       main.innerHTML = `<section class="dict">
@@ -218,7 +219,7 @@
           placeholder="Søk på russisk, translitterert eller norsk" value="${E(this.q || '')}" enterkeyhint="search">
         <div id="dres"></div>
         <p class="muted small">${D.entries.length.toLocaleString('nb')} oppslagsord med bøyning og trykk · data fra <a href="https://en.openrussian.org" target="_blank" rel="noopener">OpenRussian.org</a> (CC-BY-SA 4.0)</p>
-        <div class="row"><a class="btn" href="#/alphabet">Аа Alfabet</a><a class="btn" href="#/keyboard">⌨️ Tastaturtrener</a></div>
+        <div class="row"><a class="btn" href="#/dict/grammar">📖 Grammatikkleksjoner</a><a class="btn" href="#/alphabet">Аа Alfabet</a><a class="btn" href="#/keyboard">⌨️ Tastaturtrener</a></div>
       </section>`;
       const inp = $('#dq'), list = ids => ids.map(i => {
         const e = D.entries[i];
@@ -232,6 +233,18 @@
           ${d.hist.length ? `<h2>🕘 Sist sett</h2>${list(keys(d.hist.slice(0, 10)))}` : ''}`;
       };
       inp.addEventListener('input', draw); draw();
+    },
+    grammar(id) {
+      const lessons = RP.GRAMMAR_LESSONS || [];
+      if (!id) {
+        $('#main').innerHTML = '<section class="dict"><a class="dback" href="#/dict">← Glosebok</a><h1>📖 Grammatikkleksjoner</h1><p class="muted">Korte A1-leksjoner med eksempler fra avisa. Trykk på russiske ord for oppslag eller 🔊 for å lytte.</p>' + lessons.map((l, i) => '<a class="drow" href="#/dict/grammar/' + encodeURIComponent(l.id) + '"><b>' + (i + 1) + '. ' + E(l.title) + '</b><span>' + E(l.summary) + '</span><small>A1</small></a>').join('') + '</section>';
+        return;
+      }
+      const lesson = lessons.find(l => l.id === id);
+      if (!lesson) { location.hash = '#/dict/grammar'; return; }
+      this.grammarLesson = lesson;
+      this.grammarChoice = null;
+      $('#main').innerHTML = '<section class="dict entry"><a class="dback" href="#/dict/grammar">← Grammatikk</a><h1>📖 ' + E(lesson.title) + '</h1><p class="muted">' + E(lesson.summary) + ' · A1</p><div class="scroll-paper"><h2>Regel</h2><p>' + E(lesson.rule) + '</p>' + (lesson.note ? '<p class="tip">' + E(lesson.note) + '</p>' : '') + '</div><h2>Eksempler</h2><ul class="ex">' + lesson.examples.map(x => '<li><span class="ru">' + D.tap(x.ru) + '</span> <button class="btn small" data-act="gsay" data-text="' + E(x.ru) + '" aria-label="Lytt">🔊</button><br><small>' + E(x.no) + ' · ' + E(x.source) + '</small></li>').join('') + '</ul>' + (lesson.forms ? '<h2>Bøying</h2><table class="gtable"><thead><tr><th>Person</th><th>Form</th></tr></thead><tbody>' + lesson.forms.map(x => '<tr><td class="ru">' + E(x[0]) + '</td><td class="ru">' + E(x[1]) + '</td></tr>').join('') + '</tbody></table>' : '') + '<div class="scroll-paper"><h2>Prøv selv</h2><p class="ru big">' + E(lesson.exercise.prompt) + '</p><div class="row">' + lesson.exercise.options.map((o, i) => '<button class="btn g-option" data-act="goption" data-i="' + i + '">' + E(o) + '</button>').join('') + '</div><div class="row"><button class="btn primary" data-act="gcheck">Sjekk svaret</button></div><p id="gfeedback" aria-live="polite"></p></div></section>';
     },
     entry(k) {
       const i = D.byKey.get(k), e = D.entries[i];
@@ -252,6 +265,9 @@
       this.e = e; this.k = k;
     },
     act(a, el) {
+      if (a === 'gsay') RP.speech.speak(el.dataset.text);
+      if (a === 'goption') { this.grammarChoice = +el.dataset.i; $('.g-option').forEach((b, i) => b.classList.toggle('on', i === this.grammarChoice)); const f = $('#gfeedback'); if (f) f.textContent = ''; }
+      if (a === 'gcheck') { const l = this.grammarLesson, f = $('#gfeedback'); if (!l || !f || this.grammarChoice == null) { if (f) f.textContent = 'Velg et svar først.'; return; } const ok = l.exercise.options[this.grammarChoice] === l.exercise.answer; f.textContent = ok ? 'Riktig! ' + l.exercise.explanation : 'Prøv igjen. Se på regelen og eksemplene.'; f.className = ok ? 'good' : 'bad'; }
       if (a === 'say') RP.speech.speak(el.dataset.t);
       if (a === 'save') { D.toggleSave(this.e); el.textContent = D.isSaved(this.k) ? '★ Lagret' : '☆ Lagre'; }
     }

@@ -21,7 +21,7 @@ For best tale: **Chrome eller Edge** (russisk stemme + talegjenkjenning). Safari
   4. ⚔️ **Quiz** med flervalg, lytting, skriving og ordrekkefølge, pluss combo-bonus
   5. 🗣️ **Samtale (rollespill)** der du svarer muntlig eller skriftlig, med hint og fasit
 - 📰 **Avis**: utvalgte dagsaktuelle saker fra russiske medier, gjenfortalt på lett russisk med norsk oversettelse side om side. Trykk på et ord for å se grunnform (nominativ/infinitiv), oversettelse og hvilken bøyningsform det er. Gir 15 XP per sak.
-- 📕 **Glosebok** med 2 500 oppslagsord, inspirert av Russian Dictionary+:
+- 📕 **Glosebok** med 2 667 oppslagsord, inspirert av Russian Dictionary+; inneholder også korte A1-grammatikkleksjoner med eksempler, bøying og selvtest:
   - Søk på russisk (også bøyde former), translitterert eller norsk.
   - Trykk, bøyningstabeller (kasus, presens/futurum, preteritum, imperativ, adjektivformer), aspektpar og eksempler fra kurset.
   - ⭐ Lagrede ord kommer i repetisjonen.
@@ -91,6 +91,7 @@ Svar kan skrives med kyrillisk eller latinske bokstaver (`privet`, `spasibo`).
 | `js/extra.js` | Lesetekst, tastaturtrener, opptaksstudio, fri AI-prat |
 | `js/dict.js`, `data/dict.json` | Glosebok, ordkort og avis |
 | `js/data/news.js` | Avissaker |
+| `js/data/grammar.js` | A1-grammatikkleksjoner i gloseboka |
 | `js/core.js` | Lagring, translitterasjon, svarvurdering, XP/nivå/streak, merker, SRS |
 | `js/speech.js` | Web Speech API (opplesning + talegjenkjenning ru-RU) |
 | `js/ui.js` | Alle visninger |
