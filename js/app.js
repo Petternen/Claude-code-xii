@@ -5,6 +5,7 @@
   const IMMERSIVE = ['lesson', 'reading'];
 
   RP.route = () => {
+    RP.flushUsage && RP.flushUsage();
     view && view.cleanup && view.cleanup();
     const [, name = 'map', ...params] = (location.hash || '#/map').split('/');
     view = RP.views[name] || RP.views.map;
@@ -26,6 +27,7 @@
   window.addEventListener('hashchange', RP.route);
 
   RP.load();
+  RP.startUsage();
   RP.applySkin();
   RP.route();
   RP.checkBadges();

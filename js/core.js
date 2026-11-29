@@ -354,3 +354,40 @@ RP.audioKey = s => {
   for (const ch of t) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(16).padStart(8, '0');
 };
+
+/* Synlig, fokusert app; pause etter 90 sekunder uten aktivitet. */
+RP.usageData = () => {
+  const u = RP.state.usage || (RP.state.usage = {});
+  for (const k of ['appMs', 'readingMs']) if (!Number.isFinite(u[k]) || u[k] < 0) u[k] = 0;
+  if (!u.pages || typeof u.pages !== 'object' || Array.isArray(u.pages)) u.pages = {};
+  return u;
+};
+RP.markPageRead = (kind, id) => { RP.usageData().pages[kind + ':' + id] = true; RP.save(); };
+RP.usageSummary = () => {
+  const u = RP.usageData(), pages = new Set(Object.keys(u.pages));
+  for (const [id, score] of Object.entries(RP.state.readings || {})) if (score > 0) pages.add('reading:' + id);
+  const time = ms => { const m = Math.floor(ms / 60000); return Math.floor(m / 60) + ' t ' + m % 60 + ' min'; };
+  return { app: time(u.appMs), reading: time(u.readingMs), articles: Object.keys(RP.state.news || {}).length, pages: pages.size };
+};
+RP.startUsage = () => {
+  let last = Date.now(), active = last;
+  let visible = !document.hidden, focused = document.hasFocus();
+  const isReading = () => !!document.querySelector('.news.art, #rtext, .dict.entry, .lesson #sec .scroll-paper');
+  const flush = () => {
+    const now = Date.now();
+    // Avbrudd over 15 sekunder kan skyldes hvilemodus; utelat slike intervaller.
+    if (visible && focused && now >= last && now - last <= 15000) {
+      const delta = Math.max(0, Math.min(now, active + 90000) - last);
+      if (delta) { const u = RP.usageData(); u.appMs += delta; if (isReading()) u.readingMs += delta; RP.save(); }
+    }
+    last = now;
+  };
+  RP.flushUsage = flush;
+  const activity = () => { flush(); active = Date.now(); };
+  for (const event of ['pointerdown', 'keydown', 'scroll', 'touchstart']) document.addEventListener(event, activity, { passive: true, capture: true });
+  document.addEventListener('visibilitychange', () => { flush(); visible = !document.hidden; if (visible) active = Date.now(); });
+  window.addEventListener('blur', () => { flush(); focused = false; });
+  window.addEventListener('focus', () => { flush(); focused = true; active = Date.now(); });
+  window.addEventListener('pagehide', flush);
+  setInterval(flush, 5000);
+};
