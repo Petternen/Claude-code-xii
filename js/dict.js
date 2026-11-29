@@ -258,6 +258,14 @@
   };
 
   /* ---------- Visning: Avis ---------- */
+  /* Hvem som skrev saken: navn, type og en kort beskrivelse, slik at leseren kan vurdere kilden */
+  const OUTLETS = {
+    'ТАСС': { k: 'tass', name: 'TASS', ru: 'ТАСС', desc: 'Russisk statlig nyhetsbyrå (Moskva). Følger myndighetenes linje.' },
+    'Медуза': { k: 'meduza', name: 'Meduza', ru: 'Медуза', desc: 'Uavhengig russiskspråklig nettavis med redaksjon i Riga, Latvia. Erklært «uønsket organisasjon» i Russland.' },
+    'Би-би-си': { k: 'bbc', name: 'BBC News Russian', ru: 'Би-би-си', desc: 'Den russiskspråklige tjenesten til britiske BBC (London).' }
+  };
+  const outlets = n => String(n.src).split(/,\s*/).map(s => OUTLETS[s] || { k: 'other', name: s, ru: s, desc: '' });
+  const badges = n => outlets(n).map(o => `<span class="obadge o-${o.k}">${E(o.name)}</span>`).join('');
   const fmtDate = s => new Date(s + 'T12:00:00').toLocaleDateString('nb-NO', { day: 'numeric', month: 'long', year: 'numeric' });
   RP.views.news = {
     render([id]) {
@@ -269,8 +277,8 @@
           <p class="muted">Utvalgte dagsaktuelle saker fra russiske og russiskspråklige medier, gjenfortalt på lett russisk med norsk oversettelse. Trykk på et ord for å slå det opp.</p>
           <div class="ncats">${['Alle', ...new Set(RP.NEWS.map(n => n.catNo))].map(c => `<button class="chip ${(this.cat || 'Alle') === c ? 'on' : ''}" data-act="cat" data-c="${E(c)}">${E(c)}</button>`).join('')}</div>
           ${RP.NEWS.filter(n => !this.cat || this.cat === 'Alle' || n.catNo === this.cat).map(n => `<a class="ncard ${read[n.id] ? 'read' : ''}" href="#/news/${n.id}">
-            <span class="nicon">${n.icon}</span>
-            <span class="nbody"><small>${E(n.catNo)} · ${fmtDate(n.date)} · ${E(n.src)}</small><b class="ru">${E(n.ru)}</b><span>${E(n.no)}</span></span>
+            ${n.img ? `<img class="nthumb" src="${E(n.img.f)}" alt="" loading="lazy">` : `<span class="nicon">${n.icon}</span>`}
+            <span class="nbody"><span class="obadges">${badges(n)}</span><small>${n.icon} ${E(n.catNo)} · ${fmtDate(n.date)}</small><b class="ru">${E(n.ru)}</b><span>${E(n.no)}</span></span>
             ${read[n.id] ? '<span class="ncheck">✓</span>' : ''}</a>`).join('')}
         </section>`;
         return;
@@ -282,10 +290,12 @@
         <a class="dback" href="#/news">← Avis</a>
         <small class="muted">${n.icon} ${E(n.cat)} · ${E(n.catNo)} · ${fmtDate(n.date)}</small>
         <h1 class="ru" id="ntitle">${D.tap(n.ru)}</h1><p class="nsub">${E(n.no)}</p>
+        <div class="byline">Skrevet av: ${outlets(n).map(o => `<span class="obadge o-${o.k}">${E(o.name)}</span> <small>${E(o.desc)}</small>`).join('<br>')}</div>
+        ${n.img ? `<figure class="nfig"><img src="${E(n.img.f)}" alt="${E(n.img.alt || '')}"><figcaption>${E(n.img.alt || '')} Foto: ${E(n.img.by)} · <a href="${E(n.img.page)}" target="_blank" rel="noopener">${E(n.img.lic)}, Wikimedia Commons</a>. Illustrasjon, ikke fra den opprinnelige saken.</figcaption></figure>` : ''}
         <div class="row"><button class="btn small" data-act="side">${side ? '🙈 Skjul norsk' : '👁️ Vis norsk side om side'}</button>
           <button class="btn small" data-act="all">🔊 Les opp alt</button></div>
         <div class="pairs" id="pairs">${n.p.map(([ru, no], i) => `<div class="pair"><p class="ru"><button class="pbtn" data-act="say" data-i="${i}" aria-label="Les opp avsnittet">🔊</button>${D.tap(ru)}</p><p class="no">${E(no)}</p></div>`).join('')}</div>
-        <p class="small muted">Kilde: <a href="${E(n.url)}" target="_blank" rel="noopener">${E(n.src)}</a>. Gjenfortalt og forenklet for språklæring; ikke en direkte oversettelse.</p>
+        <p class="small muted">Les originalsaken hos <a href="${E(n.url)}" target="_blank" rel="noopener">${outlets(n).map(o => E(o.name)).join(' / ')}</a>, med originalbildene. Gjenfortalt og forenklet for språklæring; ikke en direkte oversettelse.</p>
         <div class="sec-foot"><button class="btn primary big" data-act="done">${read[n.id] ? '✓ Lest' : '✓ Ferdig lest (+15 XP)'}</button></div>
       </article>`;
       // Når ordboka er lastet: tegn teksten på nytt med trykkmerker fra ordboka
